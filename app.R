@@ -226,14 +226,22 @@ quiz_block_ui <- function(questions, caption = NULL) {
   )
 }
 
-# Responsive Vimeo embed (16:9)
+# Video link card (opens on vimeo.com in a new tab; avoids
+# embedding restrictions set by the video owner)
 video_ui <- function(vimeo_id, note = NULL) {
   tagList(
-    div(class = "video-wrap",
-        tags$iframe(src = paste0("https://player.vimeo.com/video/", vimeo_id),
-                    frameborder = "0",
-                    allow = "fullscreen; picture-in-picture",
-                    allowfullscreen = NA)
+    tags$a(
+      href = paste0("https://vimeo.com/", vimeo_id),
+      target = "_blank",
+      style = "display:block;
+               background-color:#569BBD;
+               color:white;
+               text-decoration:none;
+               padding:16px 20px;
+               border-radius:8px;
+               font-size:18px;
+               margin-bottom:6px;",
+      "\u25B6  Watch the video (opens in a new tab)"
     ),
     if (!is.null(note)) p(class = "video-note", note)
   )

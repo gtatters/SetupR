@@ -2,7 +2,7 @@
 
 An interactive Shiny app that walks students through getting R working on their own computer. It runs entirely in the web browser (via [Shinylive](https://posit-dev.github.io/r-shinylive/)), so there is nothing to install to use it.
 
-**Launch the app:** https://gtatters.github.io/SetUpR/
+**Launch the app:** https://gtatters.github.io/SetupR/
 
 ## What it covers
 

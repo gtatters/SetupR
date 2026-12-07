@@ -36,7 +36,7 @@ render_base <- function(expr, width = 800, height = 450, res = 110,
 # choice, "" for none)
 # ---------------------------------------------------------
 quiz_bank <- list(
-
+  
   # ---- Welcome checklist ----
   welcome = list(
     list(id = "q_welcome",
@@ -53,7 +53,7 @@ quiz_bank <- list(
                   "You can skip this tutorial!"),
          wrong_intro = "This tutorial is here to help! To get set up, read:")
   ),
-
+  
   # ---- Install R ----
   r = list(
     list(id = "q_r1",
@@ -93,7 +93,7 @@ quiz_bank <- list(
                         "Newer versions are faster and have fewer unexpected behaviours,",
                         "and new packages may require them.")))
   ),
-
+  
   # ---- Install RStudio ----
   rstudio = list(
     list(id = "q_rs1",
@@ -141,15 +141,15 @@ quiz_bank <- list(
          msgs = c("RStudio needs R underneath it to do any of the actual work.",
                   "R does not come with RStudio; you need to install R separately."))
   ),
-
+  
   # ---- Install Packages ----
   packages = list(
     list(id = "q_p1",
          text = "What command do you use to install packages?",
          type = "single",
-         choices = c("<code>library()</code>",
-                     "<code>install.packages()</code>",
-                     "<code>install_packages()</code>",
+         choices = c("library()",
+                     "install.packages()",
+                     "install_packages()",
                      paste("There is no command. You must visit cran.r-project.org",
                            "and download packages manually.")),
          correct = 2,
@@ -195,18 +195,19 @@ quiz_bank <- list(
 # UI builders
 # ---------------------------------------------------------
 
-# One question card
-quiz_question_ui <- function(q) {
-  choice_names <- lapply(q$choices, HTML)
+# One question card. Choices are plain text (no HTML), and each
+# card is called explicitly in the UI rather than built with lapply();
+# this simpler structure loads reliably in Safari under Shinylive.
+quiz_card <- function(q) {
   input_ui <- if (q$type == "multiple") {
     checkboxGroupInput(q$id, NULL,
-                       choiceNames = choice_names,
-                       choiceValues = seq_along(q$choices),
+                       choices = setNames(as.character(seq_along(q$choices)),
+                                          q$choices),
                        width = "100%")
   } else {
     radioButtons(q$id, NULL,
-                 choiceNames = choice_names,
-                 choiceValues = seq_along(q$choices),
+                 choices = setNames(as.character(seq_along(q$choices)),
+                                    q$choices),
                  selected = character(0),
                  width = "100%")
   }
@@ -218,13 +219,8 @@ quiz_question_ui <- function(q) {
   )
 }
 
-# A block of questions with a caption
-quiz_block_ui <- function(questions, caption = NULL) {
-  tagList(
-    if (!is.null(caption)) h4(caption, class = "quiz-caption"),
-    lapply(questions, quiz_question_ui)
-  )
-}
+# Caption above a group of questions
+quiz_caption <- function(text) h4(text, class = "quiz-caption")
 
 # Video link card (opens on vimeo.com in a new tab; avoids
 # embedding restrictions set by the video owner)
@@ -274,7 +270,7 @@ video_age_note <- paste("These videos were recorded a few years ago, so the",
 # UI
 # ---------------------------------------------------------
 ui <- fluidPage(
-
+  
   tags$head(
     tags$style(HTML("
       body { font-size: 16px; }
@@ -355,16 +351,16 @@ ui <- fluidPage(
       .tab-content { padding-top: 12px; }
     "))
   ),
-
+  
   titlePanel("Set Up R and RStudio"),
-
+  
   fluidRow(
     column(
       width = 10, offset = 1,
-
+      
       tabsetPanel(
         id = "main_tabs",
-
+        
         # ==================== WELCOME ====================
         tabPanel(
           "1. Welcome",
@@ -379,9 +375,9 @@ ui <- fluidPage(
           p("You can skip this tutorial if you've already done these things."),
           h3("Is this tutorial for you?"),
           p("Do you need to work through the tutorial? Take the quiz below to find out."),
-          quiz_block_ui(quiz_bank$welcome)
+          quiz_card(quiz_bank$welcome[[1]])
         ),
-
+        
         # ==================== INSTALL R ====================
         tabPanel(
           "2. Install R",
@@ -398,9 +394,12 @@ ui <- fluidPage(
               " Newer Macs (M1 or later) use the ", tags$em("arm64"),
               " version; older Intel Macs use the ", tags$em("x86_64"), " version.")
           ),
-          quiz_block_ui(quiz_bank$r, "Test your knowledge: Install R")
+          quiz_caption("Test your knowledge: Install R"),
+          quiz_card(quiz_bank$r[[1]]),
+          quiz_card(quiz_bank$r[[2]]),
+          quiz_card(quiz_bank$r[[3]])
         ),
-
+        
         # ==================== INSTALL RSTUDIO ====================
         tabPanel(
           "3. Install RStudio",
@@ -419,9 +418,13 @@ ui <- fluidPage(
               ". (Posit is the company that makes RStudio; it was called",
               " RStudio until 2022.)")
           ),
-          quiz_block_ui(quiz_bank$rstudio, "Test your knowledge: Install RStudio")
+          quiz_caption("Test your knowledge: Install RStudio"),
+          quiz_card(quiz_bank$rstudio[[1]]),
+          quiz_card(quiz_bank$rstudio[[2]]),
+          quiz_card(quiz_bank$rstudio[[3]]),
+          quiz_card(quiz_bank$rstudio[[4]])
         ),
-
+        
         # ==================== INSTALL PACKAGES ====================
         tabPanel(
           "4. Install Packages",
@@ -435,9 +438,12 @@ ui <- fluidPage(
               "You only install a package once. Each time you start R, you load",
               " it with ", tags$code("library(tidyverse)"), ".")
           ),
-          quiz_block_ui(quiz_bank$packages, "Test your knowledge: Working with Packages")
+          quiz_caption("Test your knowledge: Working with Packages"),
+          quiz_card(quiz_bank$packages[[1]]),
+          quiz_card(quiz_bank$packages[[2]]),
+          quiz_card(quiz_bank$packages[[3]])
         ),
-
+        
         # ==================== RSTUDIO TOUR ====================
         tabPanel(
           "5. RStudio Tour",
@@ -448,14 +454,14 @@ ui <- fluidPage(
                    target = "_blank", "Introduction to RStudio"), "."),
           p("We will go over the basic usage of RStudio in the first lab."),
           tags$hr(),
-
+          
           h3("Typical RStudio setup"),
           p("RStudio is an enhanced way of accessing R, so people often use the",
             " two names interchangeably. When you open RStudio you should see",
             " 3 or 4 windows (called panes). Their positions can be customised,",
             " so yours may be arranged differently."),
           screenshot_ui("Rstudio.jpg", "The RStudio window with its four panes"),
-
+          
           radioButtons("pane", "Look more closely at one pane:",
                        choices = c("Console"             = "console",
                                    "Script"              = "script",
@@ -464,7 +470,7 @@ ui <- fluidPage(
                        selected = "console", inline = TRUE),
           uiOutput("pane_info")
         ),
-
+        
         # ==================== CODE AND OUTPUT ====================
         tabPanel(
           "6. Code and Output",
@@ -487,7 +493,7 @@ ui <- fluidPage(
             " Get into the habit of saving your code in a script file; you will",
             " submit scripts so TAs can check that you completed the exercises."),
           tags$hr(),
-
+          
           h3("Output can also be a plot"),
           p("On a typical RStudio setup, the plot appears in the Plots pane."),
           tags$pre(class = "code-box", "plot(rnorm(1000))"),
@@ -496,7 +502,7 @@ ui <- fluidPage(
           uiOutput("rnorm_text")
         )
       ),
-
+      
       tags$hr(),
       helpText("Glenn Tattersall, PhD")
     )
@@ -508,27 +514,28 @@ ui <- fluidPage(
 # SERVER
 # ---------------------------------------------------------
 server <- function(input, output, session) {
-
+  
   # ---- Quiz feedback (one observer per question) ----
-  all_questions <- do.call(c, unname(quiz_bank))
-
-  lapply(all_questions, function(q) {
+  all_questions <- c(quiz_bank$welcome, quiz_bank$r,
+                     quiz_bank$rstudio, quiz_bank$packages)
+  
+  for (q in all_questions) {
     local({
       qq <- q
       fb <- reactiveVal(NULL)
-
+      
       observeEvent(input[[paste0(qq$id, "_check")]], {
         picked <- as.integer(input[[qq$id]])
-
+        
         if (length(picked) == 0) {
           fb(div(class = "fb-wrong", "Please select an answer first."))
           return()
         }
-
+        
         is_right <- setequal(picked, qq$correct)
         msgs     <- qq$msgs[picked]
         msgs     <- msgs[msgs != ""]
-
+        
         if (is_right) {
           fb(div(class = "fb-correct",
                  strong("Correct! "),
@@ -546,64 +553,64 @@ server <- function(input, output, session) {
                  " Try again!"))
         }
       })
-
+      
       output[[paste0(qq$id, "_fb")]] <- renderUI({ fb() })
     })
-  })
-
+  }
+  
   # ---- RStudio tour: pane descriptions ----
   output$pane_info <- renderUI({
     req(input$pane)
     switch(input$pane,
-      console = tagList(
-        h4("Console window"),
-        p("This is where code is actually run. Type a line of code into the",
-          " console and press Return, and R runs it immediately. The console is",
-          " also where output and error messages appear."),
-        screenshot_ui("ConsoleWindow.jpg", "The RStudio console pane")
-      ),
-      script = tagList(
-        h4("Script window"),
-        p("R is more useful if you save your code as you go. The script window",
-          " is a text file of instructions that you can save, reopen, and share.",
-          " You can run one line at a time, or all of it at once. R script",
-          " files end in ", tags$code(".R"), ". If you want to share your work",
-          " with someone, this is the file you would send them."),
-        screenshot_ui("ScriptWindow.jpg", "The RStudio script pane")
-      ),
-      files = tagList(
-        h4("Files / Plots window"),
-        p("Here you can browse folders on your computer and see the plots you",
-          " make. This pane is shared with other tabs along the top, such as",
-          " Files, Plots, Packages, Help, and Viewer."),
-        screenshot_ui("FilePlotWindow.jpg", "The RStudio files and plots pane")
-      ),
-      env = tagList(
-        h4("Environment / History window"),
-        p("Any time you save something in R (for example ",
-          tags$code("x <- 5"), "), it is stored in the environment, and you",
-          " can see it listed here. Think of the environment as R's workbench:",
-          " anything not on the workbench is not available to R, so during",
-          " your work you will load data and create variables that live here.",
-          " The History tab keeps a record of the commands you have run."),
-        screenshot_ui("EnvironmentHistoryWindow.jpg",
-                      "The RStudio environment and history pane")
-      )
+           console = tagList(
+             h4("Console window"),
+             p("This is where code is actually run. Type a line of code into the",
+               " console and press Return, and R runs it immediately. The console is",
+               " also where output and error messages appear."),
+             screenshot_ui("ConsoleWindow.jpg", "The RStudio console pane")
+           ),
+           script = tagList(
+             h4("Script window"),
+             p("R is more useful if you save your code as you go. The script window",
+               " is a text file of instructions that you can save, reopen, and share.",
+               " You can run one line at a time, or all of it at once. R script",
+               " files end in ", tags$code(".R"), ". If you want to share your work",
+               " with someone, this is the file you would send them."),
+             screenshot_ui("ScriptWindow.jpg", "The RStudio script pane")
+           ),
+           files = tagList(
+             h4("Files / Plots window"),
+             p("Here you can browse folders on your computer and see the plots you",
+               " make. This pane is shared with other tabs along the top, such as",
+               " Files, Plots, Packages, Help, and Viewer."),
+             screenshot_ui("FilePlotWindow.jpg", "The RStudio files and plots pane")
+           ),
+           env = tagList(
+             h4("Environment / History window"),
+             p("Any time you save something in R (for example ",
+               tags$code("x <- 5"), "), it is stored in the environment, and you",
+               " can see it listed here. Think of the environment as R's workbench:",
+               " anything not on the workbench is not available to R, so during",
+               " your work you will load data and create variables that live here.",
+               " The History tab keeps a record of the commands you have run."),
+             screenshot_ui("EnvironmentHistoryWindow.jpg",
+                           "The RStudio environment and history pane")
+           )
     )
   })
-
+  
   # ---- Code and output: live result ----
   output$code_out <- renderPrint({
     x <- "CodeWindow"
     x == "CodeWindow"
   })
-
+  
   # ---- Random-number plot (auto-runs on load, rerolls on button) ----
   rnorm_data <- reactive({
     set.seed(1000 + input$new_numbers)
     rnorm(1000)
   })
-
+  
   output$rnorm_plot <- render_base({
     y <- rnorm_data()
     par(mar = c(4.5, 4.5, 1, 1))
@@ -611,7 +618,7 @@ server <- function(input, output, session) {
          xlab = "Index (order the numbers were drawn)",
          ylab = "rnorm(1000)")
   }, alt = "Scatterplot of 1000 random numbers from a normal distribution")
-
+  
   output$rnorm_text <- renderUI({
     y <- rnorm_data()
     info_box(

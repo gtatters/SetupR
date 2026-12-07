@@ -22,7 +22,7 @@ Tabs 1–4 include short self-check quizzes with instant feedback. You can retry
 If you already have R and the `shiny` package installed:
 
 ```r
-shiny::runApp("path/to/SetUpR")
+shiny::runApp("path/to/SetupR")
 ```
 
 Or open `app.R` in RStudio and click **Run App**.
@@ -37,16 +37,25 @@ Or open `app.R` in RStudio and click **Run App**.
 
 ## Rebuilding the web version
 
-After editing `app.R`, regenerate the browser version from the folder above the app:
+After editing `app.R`, regenerate the browser version with the working directory set to this folder:
 
 ```r
-shinylive::export("SetUpR", "SetUpR/docs")
+unlink("docs", recursive = TRUE)
+shinylive::export(".", "docs")
+```
+
+To check it before pushing:
+
+```r
+httpuv::runStaticServer("docs", port = 8008)
 ```
 
 Then commit and push. GitHub Pages serves the `docs/` folder from the `main` branch.
+
+**Note for Safari:** keep quiz answer choices as plain text and write each question card out explicitly in the UI. An earlier version that built the cards with `lapply()` and put HTML inside the answer choices loaded in Chrome but crashed in Safari.
 
 ## Credits
 
 Created by Glenn Tattersall, PhD, Department of Biological Sciences, Brock University.
 
-Rebuilt as a standalone Shiny app from an earlier `learnr` tutorial. Embedded videos are hosted on Vimeo and remain the property of their creators.
+Rebuilt as a standalone Shiny app from an earlier `learnr` tutorial. The tutorial videos are hosted on Vimeo (each opens in a new tab) and remain the property of their creators.
